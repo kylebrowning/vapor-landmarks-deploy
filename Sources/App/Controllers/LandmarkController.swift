@@ -44,6 +44,7 @@ struct LandmarkController: RouteCollection {
             throw Abort(.notFound, reason: "Landmark not found")
         }
 
+        try CreateLandmarkRequest.validate(content: req)
         let input = try req.content.decode(CreateLandmarkRequest.self)
         landmark.name = input.name
         landmark.location = input.location

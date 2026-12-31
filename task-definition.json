@@ -15,12 +15,6 @@
                     "protocol": "tcp"
                 }
             ],
-            "environment": [
-                {
-                    "name": "ENVIRONMENT",
-                    "value": "production"
-                }
-            ],
             "secrets": [
                 {
                     "name": "DATABASE_URL",

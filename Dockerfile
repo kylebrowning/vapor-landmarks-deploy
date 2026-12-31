@@ -16,20 +16,20 @@ WORKDIR /app
 
 # Install required runtime dependencies
 RUN apt-get update && apt-get install -y \
-    libcurl4 \
+    curl \
     libxml2 \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /build/.build/release/App /app/App
 
-# Copy any resources (like Public/ or Resources/)
-COPY --from=build /build/Public ./Public
+# RDS signs its certificates with Amazon's own CA
+ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/rds-ca.pem
+ENV DATABASE_CA_PATH=/app/rds-ca.pem
 
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
-ENV ENVIRONMENT=production
 EXPOSE 8080
 
 ENTRYPOINT ["/app/entrypoint.sh"]

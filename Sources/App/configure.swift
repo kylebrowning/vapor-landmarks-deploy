@@ -1,14 +1,20 @@
 import Fluent
 import FluentPostgresDriver
 import FluentSQLiteDriver
+import NIOSSL
 import Vapor
 
 public func configure(_ app: Application) async throws {
     if let databaseURL = Environment.get("DATABASE_URL") {
-        try app.databases.use(
-            .postgres(url: databaseURL),
-            as: .psql
-        )
+        var configuration = try SQLPostgresConfiguration(url: databaseURL)
+
+        // RDS requires TLS, and its CA is not in the system trust store
+        if let caPath = Environment.get("DATABASE_CA_PATH") {
+            var tls = TLSConfiguration.makeClientConfiguration()
+            tls.trustRoots = .file(caPath)
+            configuration.coreConfiguration.tls = .require(try NIOSSLContext(configuration: tls))
+        }
+        app.databases.use(.postgres(configuration: configuration), as: .psql)
     } else {
         // Fall back to SQLite for local development
         app.databases.use(.sqlite(.file("db.sqlite")), as: .sqlite)
